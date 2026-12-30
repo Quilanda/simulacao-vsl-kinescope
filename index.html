@@ -3,37 +3,47 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Assiste ao vídeo</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#07182e;color:#fff;text-align:center;padding:28px 16px 40px}
-h1{font-size:clamp(24px,5vw,38px);line-height:1.2;max-width:720px;margin:0 auto 10px}
-p{color:#cfe0f7;margin:0 auto 22px;font-size:17px}
-.player{max-width:420px;margin:0 auto;aspect-ratio:9/16;background:#000;border-radius:16px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45)}
-.player iframe{width:100%;height:100%;border:0;display:block}
-.cta{display:inline-block;margin-top:24px;background:#ffb703;color:#111;font-weight:800;font-size:18px;padding:17px 32px;border-radius:999px;text-decoration:none;animation:pulse 1.6s infinite}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
-small{display:block;margin-top:14px;color:#8fa8c8}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:radial-gradient(circle at 50% 0,#123a6b,#050f1f 62%);color:#fff;text-align:center;padding:30px 16px 44px;min-height:100vh}
+.badge{display:inline-block;background:rgba(255,183,3,.16);border:1px solid rgba(255,183,3,.55);color:#ffd166;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:7px 14px;border-radius:999px;margin-bottom:16px}
+h1{font-size:clamp(25px,5vw,40px);line-height:1.15;max-width:760px;margin:0 auto 10px}h1 span{color:#ffb703}
+p{color:#cfe0f7;margin:0 auto 24px;font-size:17px}
+.frame{width:min(430px,94vw);margin:0 auto;padding:10px;background:linear-gradient(160deg,#ffb703,#ff7b00 45%,#123a6b);border-radius:28px;box-shadow:0 28px 70px rgba(0,0,0,.55)}
+.player{width:100%;height:min(724px,158vw);background:#000;border-radius:20px;overflow:hidden;position:relative}
+.player iframe,.player>div{width:100%!important;height:100%!important;border:0;display:block;position:absolute;inset:0}
+#pausa{position:absolute;inset:0;z-index:5;display:none;cursor:pointer;background:#000}
+#pausa img{width:100%;height:100%;object-fit:cover;display:block}
+#pausa button{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);background:linear-gradient(180deg,#ffd166,#ffb703);color:#111;border:0;font-weight:900;font-size:18px;padding:16px 32px;border-radius:999px;cursor:pointer;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.cta{display:none;margin-top:26px;background:linear-gradient(180deg,#ffd166,#ffb703);color:#111;font-weight:900;font-size:19px;padding:18px 36px;border-radius:999px;text-decoration:none;box-shadow:0 14px 34px rgba(255,183,3,.35);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+small{display:none;margin-top:15px;color:#8fa8c8}
 </style></head>
 <body>
-<h1>Assiste ao vídeo até ao fim</h1>
+<div class="badge">Vídeo de apresentação</div>
+<h1>Assiste ao vídeo <span>até ao fim</span></h1>
 <p>A VSL explica tudo. Sem texto a mais.</p>
-<div class="player" id="player"></div>
-<a class="cta" href="https://nzullopay.com/c/cef8d52fa6dd">Quero comprar agora</a>
-<small>Pagamento seguro · Acesso imediato</small>
+<div class="frame"><div class="player"><div id="player"></div>
+<div id="pausa"><img src="pausa-stop.webp" alt="Espera! Este vídeo pode sair do ar a qualquer momento"><button>Continuar a ver</button></div>
+</div></div>
+<a class="cta" id="botao-compra" href="https://nzullopay.com/c/cef8d52fa6dd">Quero comprar agora</a>
+<small id="seguro">Pagamento seguro · Acesso imediato</small>
 <script>
+var kinescopePlayer=null;
 function onKinescopeIframeAPIReady(playerFactory){
   playerFactory.create('player',{
     url:'https://kinescope.io/buNRkNXpCyLx71TDRWt2yU',
     size:{width:'100%',height:'100%'},
-    behaviour:{autoPlay:true,muted:true,playsInline:true},
-    playlist:[{cta:[
-      {id:'pausa-chamada',type:'overlay',title:'ESPERA! Este vídeo pode sair do ar a qualquer momento',description:'Continua a assistir até ao fim para não perderes a oferta.',poster:'pausa-stop.webp',skippable:true,button:{text:'Continuar a ver'},trigger:{pause:true}},
-      {id:'pitch-compra',type:'popup',position:'bottom',title:'Quero comprar agora',skippable:true,button:{text:'Quero comprar agora',url:'https://nzullopay.com/c/cef8d52fa6dd'},trigger:{timePoints:[10]}}
-    ]}]
+    behaviour:{autoPlay:true,muted:true,playsInline:true}
   }).then(function(player){
-    player.on(player.Events.CallAction,function(event){
-      if(event.data && event.data.id==='pausa-chamada'){player.closeCTA();player.play();}
-    });
+    kinescopePlayer=player;
+    player.on(player.Events.Pause,function(){document.getElementById('pausa').style.display='block';});
+    player.on(player.Events.Play,function(){document.getElementById('pausa').style.display='none';});
   });
 }
+document.getElementById('pausa').addEventListener('click',function(){
+  document.getElementById('pausa').style.display='none';
+  if(kinescopePlayer){kinescopePlayer.play();}
+});
+setTimeout(function(){document.getElementById('botao-compra').style.display='inline-block';document.getElementById('seguro').style.display='block';},10000);
 </script>
 <script src="https://player.kinescope.io/latest/iframe.player.js"></script>
 </body></html>
