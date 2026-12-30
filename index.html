@@ -13,6 +13,10 @@ p{color:#cfe0f7;margin:0 auto 24px;font-size:17px}
 #pausa{position:absolute;inset:0;z-index:5;display:none;cursor:pointer;background:#000}
 #pausa img{width:100%;height:100%;object-fit:cover;display:block}
 #pausa button{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);background:linear-gradient(180deg,#ffd166,#ffb703);color:#111;border:0;font-weight:900;font-size:18px;padding:16px 32px;border-radius:999px;cursor:pointer;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+#inicio{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(180deg,rgba(5,15,31,.25),rgba(5,15,31,.72));cursor:pointer}
+#inicio .play{width:104px;height:104px;border-radius:50%;background:linear-gradient(180deg,#ffd166,#ffb703);display:flex;align-items:center;justify-content:center;box-shadow:0 20px 50px rgba(255,183,3,.45);animation:pulse 1.6s infinite}
+#inicio .play:before{content:"";border-left:34px solid #111;border-top:21px solid transparent;border-bottom:21px solid transparent;margin-left:8px}
+#inicio span{font-weight:900;font-size:22px;text-shadow:0 3px 14px rgba(0,0,0,.7)}
 .cta{display:none;margin-top:26px;background:linear-gradient(180deg,#ffd166,#ffb703);color:#111;font-weight:900;font-size:19px;padding:18px 36px;border-radius:999px;text-decoration:none;box-shadow:0 14px 34px rgba(255,183,3,.35);animation:pulse 1.6s infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
 small{display:none;margin-top:15px;color:#8fa8c8}
@@ -23,6 +27,7 @@ small{display:none;margin-top:15px;color:#8fa8c8}
 <p>A VSL explica tudo. Sem texto a mais.</p>
 <div class="frame"><div class="player"><div id="player"></div>
 <div id="pausa"><img src="pausa-stop.webp" alt="Espera! Este vídeo pode sair do ar a qualquer momento"><button>Continuar a ver</button></div>
+<div id="inicio"><div class="play"></div><span>Clica para assistir com som</span></div>
 </div></div>
 <a class="cta" id="botao-compra" href="https://nzullopay.com/c/cef8d52fa6dd">Quero comprar agora</a>
 <small id="seguro">Pagamento seguro · Acesso imediato</small>
@@ -32,18 +37,24 @@ function onKinescopeIframeAPIReady(playerFactory){
   playerFactory.create('player',{
     url:'https://kinescope.io/buNRkNXpCyLx71TDRWt2yU',
     size:{width:'100%',height:'100%'},
-    behaviour:{autoPlay:true,muted:true,playsInline:true}
+    behaviour:{autoPlay:false,muted:false,playsInline:true}
   }).then(function(player){
     kinescopePlayer=player;
-    player.on(player.Events.Pause,function(){document.getElementById('pausa').style.display='block';});
+    player.on(player.Events.Pause,function(){if(comecou){document.getElementById('pausa').style.display='block';}});
     player.on(player.Events.Play,function(){document.getElementById('pausa').style.display='none';});
   });
 }
+var comecou=false;
+document.getElementById('inicio').addEventListener('click',function(){
+  comecou=true;
+  document.getElementById('inicio').style.display='none';
+  if(kinescopePlayer){kinescopePlayer.play();}
+  setTimeout(function(){document.getElementById('botao-compra').style.display='inline-block';document.getElementById('seguro').style.display='block';},10000);
+});
 document.getElementById('pausa').addEventListener('click',function(){
   document.getElementById('pausa').style.display='none';
   if(kinescopePlayer){kinescopePlayer.play();}
 });
-setTimeout(function(){document.getElementById('botao-compra').style.display='inline-block';document.getElementById('seguro').style.display='block';},10000);
 </script>
 <script src="https://player.kinescope.io/latest/iframe.player.js"></script>
 </body></html>
